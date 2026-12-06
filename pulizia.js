@@ -168,8 +168,10 @@ async function elabora(canaliIn, o, avanza) {
   if (o.volume) {
     let l = lufs(canali); if (l > -69) guadagno(canali, Math.pow(10, (-20 - l) / 20));
     comprimi(canali);
-    l = lufs(canali); if (l > -69) guadagno(canali, Math.pow(10, (-16 - l) / 20));
-    limita(canali);
+    for (let giro = 0; giro < 3; giro++) { // il limitatore abbassa un po': si ripete finché si arriva a −16
+      l = lufs(canali); if (l < -69 || Math.abs(l + 16) < 0.4) break;
+      guadagno(canali, Math.pow(10, (-16 - l) / 20)); limita(canali);
+    }
   } else {
     const pk = picco(canali); if (pk > 0.999) guadagno(canali, 0.999 / pk);
   }
